@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Long Island Ice Tea — Yuhan Chen</title>
+  <meta name="description" content="Long Island Ice Tea, an original bossa nova single written and produced by Yuhan Chen (陈宇涵).">
+  <meta property="og:title" content="Long Island Ice Tea — Yuhan Chen">
+  <meta property="og:image" content="images/long-island-ice-tea-600.jpg">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Fraunces:ital,opsz,wght,SOFT@1,9..144,600..900,0..100&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* ============ Long Island Ice Tea: the cover, at golden hour ============
+       One drink, one sunset. As the track plays the glass empties, the sun goes
+       down and the lighthouse comes on. */
+    :root {
+      --night: #3e3a7a;
+      --violet: #6b4e9e;
+      --rose: #d9719a;
+      --peach: #f5a27c;
+      --sand: #fad38d;
+      --sea: #1f5f78;
+      --sun: #ff7a52;
+      --lemon: #f2b705;
+      --tea: #c86f20;
+      --cream: #fff8ee;
+      --serif: "Fraunces", Georgia, "Songti SC", "STSong", serif;
+      --p: 0;                      /* playback progress, 0 → 1, set from JS */
+    }
+    body { background: var(--sea); color: var(--cream); }
+    .site-header { position: absolute; mix-blend-mode: normal; color: var(--cream); }
+    .lang { border-left-color: rgba(255,248,238,.4); }
+
+    /* ---------- Scene ---------- */
+    .scene { position: relative; min-height: 100svh; overflow: hidden; isolation: isolate; }
+    .sky {
+      position: absolute; inset: 0 0 40% 0; overflow: hidden; z-index: -3;
+      background: linear-gradient(var(--night) 0 32%, var(--violet) 32% 53%, var(--rose) 53% 70%, var(--peach) 70% 84%, var(--sand) 84% 100%);
+    }
+    .sun {
+      position: absolute; left: 72%; top: 100%;
+      width: min(52vmin, 520px); aspect-ratio: 1; border-radius: 50%;
+      translate: -50% calc(-62% + var(--p) * 66%);
+      background:
+        repeating-linear-gradient(transparent 0 calc(7% - 1px), var(--sand) calc(7% - 1px) 9%) 0 64% / 100% 36% no-repeat,
+        var(--sun);
+    }
+    .sea {
+      position: absolute; inset: 60% 0 0 0; z-index: -3; background: var(--sea);
+      border-top: 6px solid #3f3060;
+    }
+    .glint { position: absolute; height: 7px; border-radius: 4px; background: var(--peach); opacity: calc(1 - var(--p) * .8); }
+    .ripple { position: absolute; height: 5px; border-radius: 3px; background: #5fa8bd; opacity: .8; }
+    .dusk { /* the sky darkening as the song goes on */
+      position: absolute; inset: 0; z-index: -2; pointer-events: none;
+      background: linear-gradient(#141133, #1d1747 60%, #0c2a38);
+      opacity: calc(var(--p) * .55);
+    }
+    .lighthouse { position: absolute; left: 44%; bottom: 40%; width: clamp(26px, 2.8vw, 40px); z-index: -2; }
+    .lighthouse .lamp { fill: #ffe9a3; }
+    .lighthouse .beam { fill: #ffe9a3; opacity: calc(var(--p) * .55); }
+
+    /* ---------- Hero content ---------- */
+    .hero {
+      position: relative; min-height: 100svh;
+      display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+      padding: 0 var(--gutter);
+    }
+    .intro { align-self: start; padding-top: clamp(104px, 15vh, 160px); max-width: 640px; }
+    .intro h1 {
+      margin: 0; font-family: var(--serif); font-style: italic; font-weight: 800;
+      font-variation-settings: "SOFT" 100, "opsz" 144;
+      font-size: clamp(56px, 8.6vw, 136px); line-height: .9; letter-spacing: -.02em; color: var(--cream);
+    }
+    .byline { margin: 18px 0 0; font-size: clamp(16px, 1.3vw, 19px); }
+    .byline span { opacity: .8; }
+
+    .player { align-self: end; max-width: 560px; padding-bottom: clamp(36px, 8vh, 80px); }
+    .controls { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; }
+    .play {
+      display: inline-flex; align-items: center; gap: 10px; padding: 12px 20px 12px 16px; border: 0; border-radius: 99px; cursor: pointer;
+      background: var(--cream); color: var(--night); font-weight: 700; font-size: 16px;
+      box-shadow: 0 5px 0 rgba(0,0,0,.18);
+    }
+    .play:hover { background: #fff; }
+    .play svg { width: 18px; height: 18px; }
+    .play .i-pause, .is-playing .play .i-play { display: none; }
+    .is-playing .play .i-pause { display: block; }
+    .time { font-variant-numeric: tabular-nums; font-size: 15px; opacity: .9; }
+
+    .form { list-style: none; position: relative; height: 22px; margin: 0 0 6px; padding: 0; }
+    .form li { position: absolute; left: calc(var(--at) * 100%); top: 0; border-left: 1px solid rgba(255,248,238,.45); padding-left: 6px; }
+    .form button { background: none; border: 0; padding: 0; color: rgba(255,248,238,.7); font-size: 13px; cursor: pointer; }
+    .form button:hover, .form button[aria-current="true"] { color: var(--cream); }
+    .wave { display: flex; align-items: center; gap: 2px; height: 64px; cursor: pointer; touch-action: none; }
+    .wave span { flex: 1; min-width: 1px; border-radius: 2px; background: rgba(255,248,238,.32); }
+    .wave span.on { background: var(--cream); }
+    .wave:focus-visible { outline: 2px solid var(--cream); outline-offset: 6px; }
+
+    /* the glass, standing in the sea */
+    .glass-wrap { position: relative; align-self: end; justify-self: center; width: min(100%, 50vh, 500px); margin-bottom: -15%; grid-column: 2; grid-row: 1 / span 2; }
+    .intro, .player { grid-column: 1; }
+    .glass { display: block; width: 100%; height: auto; overflow: visible; }
+    .lemon {
+      position: absolute; left: 70%; top: 2%; width: 31%; aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%;
+      background: none; cursor: pointer; translate: -50% -50%;
+    }
+    .lemon svg { width: 100%; height: 100%; display: block; }
+    .lemon:focus-visible { outline: 3px solid var(--cream); outline-offset: 4px; }
+    @media (prefers-reduced-motion: no-preference) {
+      .lemon svg { animation: spin 9s linear infinite; animation-play-state: paused; }
+      .is-playing .lemon svg { animation-play-state: running; }
+      .lemon:hover svg { scale: 1.04; }
+      .intro h1, .byline { animation: rise 1s cubic-bezier(.2,.8,.2,1) both; }
+      .byline { animation-delay: .12s; }
+    }
+    @keyframes spin { to { rotate: 360deg; } }
+    @keyframes rise { from { opacity: 0; translate: 0 24px; } }
+    .tea-level { transition: y .25s linear; }
+
+    /* ---------- Liner notes ---------- */
+    .notes { background: var(--cream); color: var(--night); padding: clamp(64px, 11vh, 130px) var(--gutter); }
+    .notes-inner { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(32px, 6vw, 96px); align-items: start; }
+    .notes img { width: 100%; height: auto; box-shadow: 14px 14px 0 var(--rose); }
+    .notes h2 {
+      margin: 0 0 26px; font-family: var(--serif); font-style: italic; font-weight: 800;
+      font-variation-settings: "SOFT" 100, "opsz" 72; font-size: clamp(34px, 4vw, 60px); line-height: 1;
+    }
+    .notes p { margin: 0 0 16px; max-width: 34em; color: #3b3560; }
+    .facts { display: grid; grid-template-columns: auto 1fr; gap: 10px 28px; margin: 28px 0 34px; padding: 22px 0; border-block: 2px solid rgba(62,58,122,.18); }
+    .facts dt { color: #7a6e9c; }
+    .facts dd { margin: 0; font-weight: 600; }
+    .listen {
+      display: inline-block; padding: 14px 24px; border-radius: 99px; background: var(--night); color: var(--cream); font-weight: 700;
+      box-shadow: 0 5px 0 var(--violet);
+    }
+    .listen:hover { background: var(--violet); box-shadow: 0 5px 0 var(--night); }
+
+    .exit { background: var(--sea); padding: clamp(56px, 9vh, 100px) var(--gutter); }
+    .next { display: block; }
+    .next small { display: block; font-size: 14px; opacity: .8; }
+    .next strong { font-family: var(--serif); font-style: italic; font-weight: 800; font-variation-settings: "SOFT" 100, "opsz" 144; font-size: clamp(40px, 6.4vw, 92px); line-height: 1; letter-spacing: -.01em; }
+    .next:hover strong { color: #fad38d; }
+    .site-footer { background: var(--sea); border-color: rgba(255,248,238,.18); color: #b5d3dc; }
+    .site-footer a:hover { color: var(--cream); }
+
+    @media (max-width: 860px) {
+      .hero { grid-template-columns: 1fr; grid-template-rows: auto 1fr auto; }
+      .intro { padding-top: 96px; }
+      .glass-wrap { grid-column: 1; grid-row: 2; width: min(58vw, 280px); margin: 76px 0 0; align-self: start; }
+      .player { grid-row: 3; padding: 20px 0 32px; }
+      .lighthouse { left: 12%; width: 32px; }
+      .sky { inset: 0 0 46% 0; }
+      .sea { inset: 54% 0 0 0; }
+      .lighthouse { bottom: 46%; }
+      .sun { left: 78%; }
+      .notes-inner { grid-template-columns: 1fr; }
+      .notes img { max-width: 420px; }
+    }
+  </style>
+</head>
+<body data-title-en="Long Island Ice Tea — Yuhan Chen" data-title-zh="Long Island Ice Tea — 陈宇涵">
+  <header class="site-header">
+    <a class="name" href="index.html" data-en="Yuhan Chen" data-zh="陈宇涵">Yuhan Chen</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="index.html#work" data-en="Work" data-zh="作品">Work</a>
+      <a href="about.html" data-en="About" data-zh="关于我">About</a>
+      <div class="lang" role="group" aria-label="Language / 语言">
+        <button type="button" data-lang="zh" lang="zh-CN" aria-pressed="false">中文</button>
+        <button type="button" data-lang="en" lang="en" aria-pressed="true">EN</button>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="scene" id="scene" aria-labelledby="title">
+      <div class="sky" aria-hidden="true"><div class="sun"></div></div>
+      <div class="sea" aria-hidden="true">
+        <span class="glint" style="left:61%;top:12%;width:21%"></span>
+        <span class="glint" style="left:65%;top:24%;width:15%"></span>
+        <span class="glint" style="left:68%;top:36%;width:9%"></span>
+        <span class="ripple" style="left:44%;top:30%;width:9%"></span>
+        <span class="ripple" style="left:50%;top:72%;width:6%"></span>
+        <span class="ripple" style="left:84%;top:58%;width:14%"></span>
+      </div>
+      <svg class="lighthouse" viewBox="0 0 60 200" aria-hidden="true">
+        <polygon class="beam" points="30,46 -400,10 -400,90"/>
+        <polygon points="2,40 30,10 58,40" fill="#3f3060"/>
+        <rect x="6" y="40" width="48" height="34" fill="#3f3060"/>
+        <rect class="lamp" x="14" y="48" width="32" height="14"/>
+        <polygon points="10,74 50,74 58,200 2,200" fill="#3f3060"/>
+      </svg>
+      <div class="dusk" aria-hidden="true"></div>
+
+      <div class="hero" id="hero">
+        <div class="intro">
+          <h1 id="title">Long Island <br>Ice Tea</h1>
+          <p class="byline">
+            <span data-en="An original bossa nova single by" data-zh="原创 Bossa Nova 单曲，作者">An original bossa nova single by</span>
+            <strong data-en="Yuhan Chen" data-zh="陈宇涵">Yuhan Chen</strong>
+          </p>
+        </div>
+
+        <div class="glass-wrap">
+          <svg class="glass" viewBox="0 0 460 620" aria-hidden="true">
+            <defs>
+              <clipPath id="inside"><polygon points="14,40 446,40 428,640 32,640"/></clipPath>
+              <pattern id="stripe" width="26" height="64" patternUnits="userSpaceOnUse" patternTransform="rotate(-32)">
+                <rect width="26" height="64" fill="#fff8ee"/><rect width="26" height="22" fill="#e04a40"/>
+              </pattern>
+            </defs>
+            <!-- straw, behind the glass -->
+            <rect x="318" y="-150" width="26" height="560" rx="8" fill="url(#stripe)" transform="rotate(14 330 360)"/>
+            <!-- glass body -->
+            <polygon points="14,40 446,40 428,640 32,640" fill="rgba(255,248,238,.18)"/>
+            <g clip-path="url(#inside)">
+              <rect class="tea-level" id="tea" x="0" y="200" width="460" height="460" fill="#c86f20"/>
+              <rect class="tea-level" id="tea-top" x="0" y="200" width="460" height="22" fill="#e39a45"/>
+              <g fill="rgba(255,248,238,.45)" stroke="rgba(255,248,238,.85)" stroke-width="4">
+                <rect x="78" y="150" width="150" height="150" rx="14" transform="rotate(-12 153 225)"/>
+                <rect x="250" y="178" width="140" height="140" rx="14" transform="rotate(17 320 248)"/>
+                <rect x="96" y="340" width="150" height="150" rx="14" transform="rotate(8 171 415)"/>
+                <rect x="268" y="380" width="128" height="128" rx="14" transform="rotate(-7 332 444)"/>
+              </g>
+              <rect x="56" y="80" width="12" height="560" rx="6" fill="rgba(255,248,238,.45)"/>
+            </g>
+            <polyline points="14,40 446,40 428,640 32,640 14,40" fill="none" stroke="#fff8ee" stroke-width="10" stroke-linejoin="round"/>
+          </svg>
+          <button class="lemon" id="lemon" type="button" data-en-label="Play the track" data-zh-label="播放歌曲" aria-label="Play the track">
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+              <circle cx="50" cy="50" r="48" fill="#f2b705"/>
+              <circle cx="50" cy="50" r="40" fill="#ffe27a"/>
+              <g stroke="#f2b705" stroke-width="3" stroke-linecap="round">
+                <line x1="50" y1="14" x2="50" y2="86"/><line x1="14" y1="50" x2="86" y2="50"/>
+                <line x1="24.5" y1="24.5" x2="75.5" y2="75.5"/><line x1="75.5" y1="24.5" x2="24.5" y2="75.5"/>
+              </g>
+              <circle cx="50" cy="50" r="7" fill="#fff4c4"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="player" id="player">
+          <div class="controls">
+            <button class="play" id="play" type="button">
+              <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>
+              <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z" fill="currentColor"/></svg>
+              <span id="play-label" data-en="Play" data-zh="播放">Play</span>
+            </button>
+            <span class="time"><span id="now">0:00</span> / <span id="total">2:54</span></span>
+          </div>
+          <ol class="form" id="form" aria-label="Sections of the piece">
+            <li style="--at:0"><button type="button" data-t="0" data-en="Intro" data-zh="前奏">Intro</button></li>
+            <li style="--at:.1536"><button type="button" data-t="26.7" data-en="Verse" data-zh="主歌">Verse</button></li>
+            <li style="--at:.4606"><button type="button" data-t="80" data-en="Bridge" data-zh="桥段">Bridge</button></li>
+            <li style="--at:.7676"><button type="button" data-t="133.3" data-en="Outro" data-zh="尾声">Outro</button></li>
+          </ol>
+          <div class="wave" id="wave" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="174" aria-valuenow="0" aria-valuetext="0:00"></div>
+        </div>
+      </div>
+      <audio id="track" src="audio/long-island-ice-tea.mp3" preload="metadata"></audio>
+    </section>
+
+    <section class="notes" aria-labelledby="notes-h">
+      <div class="notes-inner">
+        <img src="images/long-island-ice-tea.jpg" width="1200" height="1200" loading="lazy" alt="Cover art: a tall glass of Long Island iced tea with a lemon slice and striped straw, in front of a striped sunset over the sea and a lighthouse">
+        <div>
+          <h2 id="notes-h" data-en="Liner notes" data-zh="关于这首歌">Liner notes</h2>
+          <p data-en="A bossa nova piece I wrote and produced on my own. I found the harmonies at the piano and sketched the intro and verse in MuseScore, then taught myself FL Studio to arrange and finish it."
+             data-zh="一首我独立创作和制作的 Bossa Nova。和声是在钢琴上一点点摸出来的，前奏和主歌先在 MuseScore 里写好，之后我自学了 FL Studio，在里面完成了编曲和制作。">A bossa nova piece I wrote and produced on my own. I found the harmonies at the piano and sketched the intro and verse in MuseScore, then taught myself FL Studio to arrange and finish it.</p>
+          <p data-en="Pizzicato strings open it, then Rhodes, bass and xylophone build up the verse. The bridge moves from solo piano to a string pad, and the ending brings the intro and verse motifs back together."
+             data-zh="开头是拨弦，主歌里电钢琴、贝斯和木琴依次加入；桥段从钢琴独奏过渡到弦乐铺底；结尾把前奏和主歌的动机合在一起收束。">Pizzicato strings open it, then Rhodes, bass and xylophone build up the verse. The bridge moves from solo piano to a string pad, and the ending brings the intro and verse motifs back together.</p>
+          <dl class="facts">
+            <dt data-en="Artist" data-zh="艺人">Artist</dt><dd>陈宇涵 Yuhan Chen</dd>
+            <dt data-en="Released" data-zh="发行">Released</dt><dd data-en="December 2026, NetEase Cloud Music" data-zh="2026 年 12 月，网易云音乐">December 2026, NetEase Cloud Music</dd>
+            <dt data-en="Length" data-zh="时长">Length</dt><dd>2:54</dd>
+            <dt data-en="Style" data-zh="风格">Style</dt><dd>Bossa nova, 72 BPM</dd>
+            <dt data-en="Tools" data-zh="工具">Tools</dt><dd>MuseScore, FL Studio</dd>
+            <dt data-en="Course" data-zh="课程">Course</dt><dd data-en="COMP 221, University of Michigan" data-zh="密歇根大学 COMP 221">COMP 221, University of Michigan</dd>
+          </dl>
+          <a class="listen" href="https://music.163.com/song?id=3472033386" target="_blank" rel="noopener" data-en="Listen on NetEase Cloud Music" data-zh="在网易云音乐收听">Listen on NetEase Cloud Music</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="exit">
+      <a class="next" href="index.html">
+        <small data-en="← Back to" data-zh="← 返回">← Back to</small>
+        <strong data-en="Homepage" data-zh="主页">Homepage</strong>
+      </a>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 Yuhan Chen</span>
+    <a href="index.html" data-en="All work" data-zh="全部作品">All work</a>
+  </footer>
+
+  <script src="script.js"></script>
+  <script>
+    const PEAKS = [26,26,25,21,17,19,20,32,36,37,37,35,40,32,50,48,63,51,50,45,68,54,56,65,57,56,50,65,52,74,60,78,61,65,77,83,69,62,73,66,67,62,100,66,76,75,72,63,64,65,63,61,60,65,61,55,79,60,45,76,81,82,61,68,71,91,55,64,59,75,58,68,60,61,70,92,72,77,68,87,72,74,79,78,75,69,81,70,52,32,11,1,0,0,0,0];
+    const track = document.getElementById('track');
+    const scene = document.getElementById('scene');
+    const hero = document.getElementById('hero');
+    const wave = document.getElementById('wave');
+    const tea = document.getElementById('tea');
+    const teaTop = document.getElementById('tea-top');
+    const playBtn = document.getElementById('play');
+    const lemon = document.getElementById('lemon');
+    const playLabel = document.getElementById('play-label');
+    const nowEl = document.getElementById('now');
+    const totalEl = document.getElementById('total');
+
+    const bars = PEAKS.map(v => {
+      const s = document.createElement('span');
+      s.style.height = Math.max(6, v) + '%';
+      wave.append(s);
+      return s;
+    });
+    const fmt = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+    const duration = () => (isFinite(track.duration) && track.duration) || 173.7;
+
+    // Full glass at y=200, empty at y=640 (the glass bottom).
+    function render() {
+      const p = Math.min(1, track.currentTime / duration());
+      scene.style.setProperty('--p', p.toFixed(4));
+      const y = 200 + p * 440;
+      tea.setAttribute('y', y); teaTop.setAttribute('y', y);
+      const lit = Math.round(p * bars.length);
+      bars.forEach((b, i) => b.classList.toggle('on', i < lit));
+      nowEl.textContent = fmt(track.currentTime);
+      wave.setAttribute('aria-valuenow', Math.round(track.currentTime));
+      wave.setAttribute('aria-valuetext', fmt(track.currentTime));
+    }
+    track.addEventListener('loadedmetadata', () => { totalEl.textContent = fmt(track.duration); wave.setAttribute('aria-valuemax', Math.round(track.duration)); });
+    track.addEventListener('timeupdate', render);
+
+    function setPlaying(on) {
+      hero.classList.toggle('is-playing', on);
+      const zh = document.documentElement.lang === 'zh-CN';
+      playLabel.dataset.en = on ? 'Pause' : 'Play';
+      playLabel.dataset.zh = on ? '暂停' : '播放';
+      playLabel.textContent = zh ? playLabel.dataset.zh : playLabel.dataset.en;
+      lemon.dataset.enLabel = on ? 'Pause the track' : 'Play the track';
+      lemon.dataset.zhLabel = on ? '暂停歌曲' : '播放歌曲';
+      lemon.setAttribute('aria-label', zh ? lemon.dataset.zhLabel : lemon.dataset.enLabel);
+    }
+    const toggle = () => { if (track.paused) track.play().catch(() => {}); else track.pause(); };
+    playBtn.addEventListener('click', toggle);
+    lemon.addEventListener('click', toggle);
+    track.addEventListener('play', () => setPlaying(true));
+    track.addEventListener('pause', () => setPlaying(false));
+    track.addEventListener('ended', () => setPlaying(false));
+
+    // Seek by clicking or dragging along the waveform, or with the arrow keys.
+    const seekTo = e => {
+      const r = wave.getBoundingClientRect();
+      track.currentTime = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * duration();
+      render();
+    };
+    let dragging = false;
+    wave.addEventListener('pointerdown', e => { dragging = true; wave.setPointerCapture(e.pointerId); seekTo(e); });
+    wave.addEventListener('pointermove', e => { if (dragging) seekTo(e); });
+    wave.addEventListener('pointerup', () => { dragging = false; });
+    wave.addEventListener('keydown', e => {
+      const step = { ArrowRight: 5, ArrowUp: 5, ArrowLeft: -5, ArrowDown: -5 }[e.key];
+      if (e.key === 'Home') track.currentTime = 0;
+      else if (e.key === 'End') track.currentTime = duration() - 0.5;
+      else if (step) track.currentTime = Math.max(0, Math.min(duration(), track.currentTime + step));
+      else if (e.key === ' ' || e.key === 'Enter') toggle();
+      else return;
+      e.preventDefault(); render();
+    });
+    const sections = [...document.querySelectorAll('#form button')];
+    sections.forEach(b => b.addEventListener('click', () => { track.currentTime = Number(b.dataset.t); render(); }));
+    track.addEventListener('timeupdate', () => {
+      const current = sections.filter(b => Number(b.dataset.t) <= track.currentTime + 0.05).pop();
+      sections.forEach(b => b.setAttribute('aria-current', String(b === current)));
+    });
+    render();
+  </script>
+</body>
+</html>

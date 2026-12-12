@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About — Yuhan Chen</title>
+  <meta name="description" content="About Yuhan Chen (陈宇涵) and how to get in touch.">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..900&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+SC:wght@400..700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/lxgwwenkai-regular.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/@chinese-fonts/dyh@3.0.0/dist/SmileySans-Oblique/result.css" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* ---------- Studio, cooler: concrete wall, black outlines, hard shadows, mono labels ---------- */
+    :root {
+      --font: "Schibsted Grotesk", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+      --wall: #e6e5e1; --panel: #f4f4f1; --ink: #131313; --soft: #66665f; --accent: #ff5a1f;
+      --hard: 7px 7px 0 var(--ink);
+    }
+    body { background: var(--wall); color: var(--ink); font-variation-settings: normal; }
+    .room { padding-inline: max(var(--gutter), calc((100% - 1180px) / 2)); }
+    .site-header { position: absolute; mix-blend-mode: normal; color: var(--ink); }
+    .site-header .name { font-weight: 800; letter-spacing: -.02em; }
+    .site-nav { font-family: var(--mono); font-size: 13px; text-transform: uppercase; letter-spacing: .08em; }
+    .lang { display: none !important; }
+
+    /* mono labels replace the handwritten notes */
+    .tag { font-family: var(--mono); font-size: 12.5px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--soft); }
+    .tag .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-right: 10px; vertical-align: 1px; }
+    .idx { font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--accent); letter-spacing: .06em; margin-right: 14px; }
+
+    h1, h2 { font-weight: 800; letter-spacing: -.03em; }
+    /* Chinese (kept for later): Smiley Sans for headings and names */
+    html[lang="zh-CN"] h1, html[lang="zh-CN"] h2, .card-name, .way .who { font-family: "Schibsted Grotesk", "Smiley Sans Oblique", var(--font); }
+    h1, h2, h3, .card-name, .way .who { font-synthesis: none; }
+
+    .panel { position: relative; padding: clamp(24px, 3.4vw, 48px); background: var(--panel); border: 2px solid var(--ink); border-radius: 6px; box-shadow: 10px 10px 0 var(--ink); }
+    .panel.dark {
+      background-color: #181818; color: #f2f2ee; border-color: var(--ink);
+      /* acoustic foam, in the dark: rows of soft wedges */
+      background-image:
+        linear-gradient(135deg, rgba(255,255,255,.045) 25%, transparent 25% 50%, rgba(255,255,255,.045) 50% 75%, transparent 75%),
+        linear-gradient(45deg, rgba(0,0,0,.25) 25%, transparent 25% 50%, rgba(0,0,0,.25) 50% 75%, transparent 75%);
+      background-size: 28px 28px;
+    }
+    .panel.dark .tag { color: #a6a69e; }
+
+    /* the bottom of the room: a dark control desk */
+    .console { background: var(--ink); color: #f2f2ee; margin-top: clamp(64px, 10vh, 110px); padding-top: clamp(48px, 8vh, 80px); padding-bottom: clamp(40px, 7vh, 72px); }
+    .site-footer { max-width: none; margin: 0; padding-inline: max(var(--gutter), calc((100% - 1180px) / 2)); background: var(--ink); border-top: 1px solid #2c2c2c; color: #8a8a83; font-family: var(--mono); font-size: 12.5px; letter-spacing: .06em; text-transform: uppercase; }
+    .site-footer a:hover { color: var(--accent); }
+
+    .hello { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 80px); align-items: center;
+      padding-top: clamp(120px, 19vh, 190px); padding-bottom: clamp(56px, 9vh, 96px); }
+    .hello .tag { display: block; margin-bottom: 22px; }
+    .hello h1 { margin: 0; font-size: clamp(42px, 5.4vw, 76px); line-height: 1.02; }
+
+    /* name card: name, one line, the facts in mono */
+    .pass { position: relative; background: #fff; border: 2px solid var(--ink); border-radius: 6px; box-shadow: var(--hard); overflow: hidden; }
+    .pass-top { display: flex; justify-content: flex-start; align-items: center; padding: 10px 18px; background: var(--ink); color: #f2f2ee;
+      font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+    .pass-body { padding: 24px 22px 22px; }
+    .pass p { margin: 0 0 14px; font-size: 17px; color: #3b3b37; }
+    .pass .card-name { font-family: "Smiley Sans Oblique", "Schibsted Grotesk", var(--font); font-weight: 400; font-size: 34px; }
+    .pass .card-name span { font-family: var(--font); }
+    .pass .card-name { margin-bottom: 16px; line-height: 1.15; color: var(--ink); }
+    .pass .card-name span { display: block; margin-top: 4px; font-size: 15px; font-weight: 600; color: var(--soft); }
+    .pass dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; margin: 18px 0 0; padding-top: 16px; border-top: 1.5px solid var(--ink);
+      font-family: var(--mono); font-size: 12.5px; letter-spacing: .06em; text-transform: uppercase; }
+    .pass dt { color: var(--soft); } .pass dd { margin: 0; }
+
+    /* contact rows: each lights up in one of the project colours */
+    .contact-room { padding-bottom: 0; }
+    .ways-head { margin: 0 0 14px; }
+    .ways { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); }
+    .way {
+      display: grid; grid-template-columns: 180px minmax(0, 1fr) auto; align-items: center; gap: 20px;
+      padding: clamp(18px, 2.4vw, 26px) 20px; margin: 0 -20px; border-bottom: 1.5px solid var(--ink);
+      width: calc(100% + 40px); background: none; border-left: 0; border-right: 0; border-top: 0; text-align: left; font: inherit; color: inherit; cursor: pointer;
+      transition: background .2s, color .2s;
+    }
+    .ways li:last-child .way { border-bottom: 0; }
+    .way .what { font-family: var(--mono); font-size: 12.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--soft); transition: color .2s; }
+    .way .who { font-size: clamp(24px, 3.2vw, 40px); font-weight: 800; letter-spacing: -.01em; overflow-wrap: anywhere; }
+    .way .do { font-family: var(--mono); font-size: 12.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; opacity: 0; translate: -8px 0; transition: opacity .2s, translate .2s; }
+    .way:hover, .way:focus-visible { background: var(--hi); color: var(--hi-ink, #fff); outline: none; }
+    .way:hover .what, .way:focus-visible .what { color: inherit; opacity: .75; }
+    .way:hover .do, .way:focus-visible .do { opacity: 1; translate: 0 0; }
+    .ways li:nth-child(1) .way { --hi: #7ef59b; --hi-ink: #1d1b19; }
+    .ways li:nth-child(2) .way { --hi: #2b2f35; }
+    .ways li:nth-child(3) .way { --hi: #0b2340; }
+    .ways li:nth-child(4) .way { --hi: #6b4e9e; }
+    .console.end { padding: 0; height: clamp(48px, 8vh, 72px); }
+
+    @media (prefers-reduced-motion: no-preference) { .hello > * { animation: lift .7s cubic-bezier(.2,.8,.2,1) both; } .hello > :nth-child(2) { animation-delay: .08s; } }
+    @keyframes lift { from { opacity: 0; translate: 0 14px; } }
+    @media (max-width: 760px) {
+      .hello { grid-template-columns: 1fr; align-items: start; }
+      .panel { box-shadow: 6px 6px 0 var(--ink); }
+      .way { grid-template-columns: 1fr; gap: 4px; margin: 0 -12px; width: calc(100% + 24px); padding-inline: 12px; }
+      .way .do { opacity: .7; translate: 0 0; }
+    }
+  </style>
+</head>
+<body data-title-en="About — Yuhan Chen" data-title-zh="关于我 — 陈宇涵">
+  <header class="site-header">
+    <a class="name" href="index.html" data-en="Yuhan Chen" data-zh="陈宇涵">Yuhan Chen</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="index.html#work" data-en="Work" data-zh="作品">Work</a>
+      <a href="about.html" aria-current="page" data-en="About" data-zh="关于我">About</a>
+      <div class="lang" role="group" aria-label="Language / 语言">
+        <button type="button" data-lang="zh" lang="zh-CN" aria-pressed="false">中文</button>
+        <button type="button" data-lang="en" lang="en" aria-pressed="true">EN</button>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="room hello" aria-labelledby="hello-h">
+      <div>
+        <span class="tag"><span class="dot" aria-hidden="true"></span><span data-en="About" data-zh="关于我">About</span></span>
+        <h1 id="hello-h" data-en="Nice to meet you." data-zh="你好，我是宇涵。">Nice to meet you.</h1>
+      </div>
+      <div class="pass">
+        <div class="pass-top"><span data-en="Profile" data-zh="个人信息">Profile</span></div>
+        <div class="pass-body">
+          <p class="card-name">陈宇涵 <span>Yuhan Chen (Hanson)</span></p>
+          <p data-en="ECE master’s student at the University of Michigan. In my spare time I make games and write music." data-zh="密歇根大学电气与计算机工程硕士在读。课余时间做游戏、写音乐。">ECE master’s student at the University of Michigan. In my spare time I make games and write music.</p>
+          <dl>
+            <dt data-en="Based" data-zh="所在地">Based</dt><dd data-en="Ann Arbor, MI" data-zh="密歇根州安娜堡">Ann Arbor, MI</dd>
+            <dt data-en="Makes" data-zh="在做">Makes</dt><dd data-en="Games · Music" data-zh="游戏 · 音乐">Games · Music</dd>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section class="room contact-room" aria-label="Contact">
+      <div class="panel">
+    <p class="tag ways-head" data-en="Contact" data-zh="联系方式">Contact</p>
+    <ul class="ways" aria-label="Contact">
+      <!-- To add email, copy one of the rows below, e.g.
+           <li><a class="way" href="mailto:you@example.com"><span class="what">Email</span><span class="who">you@example.com</span><span class="do">Write ↗</span></a></li> -->
+      <li>
+        <a class="way" href="https://github.com/HANSON923" target="_blank" rel="noopener">
+          <span class="what">GitHub</span><span class="who">HANSON923</span>
+          <span class="do" data-en="Open" data-zh="打开">Open</span>
+        </a>
+      </li>
+      <li>
+        <a class="way" href="https://www.instagram.com/yyyyyyhchen/" target="_blank" rel="noopener">
+          <span class="what">Instagram</span><span class="who">@yyyyyyhchen</span>
+          <span class="do" data-en="Open" data-zh="打开">Open</span>
+        </a>
+      </li>
+      <li>
+        <button class="way" type="button" id="discord-copy-row">
+          <span class="what">Discord</span><span class="who">hanson923.</span>
+          <span class="do" id="discord-do" data-en="Copy username" data-zh="复制用户名">Copy username</span>
+        </button>
+      </li>
+      <li>
+        <a class="way" href="https://music.163.com/song?id=3472033386" target="_blank" rel="noopener">
+          <span class="what" data-en="NetEase Cloud Music" data-zh="网易云音乐">NetEase Cloud Music</span><span class="who">陈宇涵</span>
+          <span class="do" data-en="Listen" data-zh="去听">Listen</span>
+        </a>
+      </li>
+    </ul>
+      </div>
+    </section>
+    <div class="console end" aria-hidden="true"></div>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 Yuhan Chen</span>
+    <a href="index.html" data-en="All work" data-zh="全部作品">All work</a>
+  </footer>
+
+  <script src="script.js"></script>
+  <script>
+    const row = document.getElementById('discord-copy-row');
+    const doEl = document.getElementById('discord-do');
+    row.addEventListener('click', async () => {
+      const zh = document.documentElement.lang === 'zh-CN';
+      try { await navigator.clipboard.writeText('hanson923.'); doEl.textContent = zh ? '已复制' : 'Copied'; }
+      catch { doEl.textContent = 'hanson923.'; }
+      setTimeout(() => { doEl.textContent = zh ? doEl.dataset.zh : doEl.dataset.en; }, 1600);
+    });
+  </script>
+</body>
+</html>
