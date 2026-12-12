@@ -91,10 +91,6 @@
     .is-playing .play .i-pause { display: block; }
     .time { font-variant-numeric: tabular-nums; font-size: 15px; opacity: .9; }
 
-    .form { list-style: none; position: relative; height: 22px; margin: 0 0 6px; padding: 0; }
-    .form li { position: absolute; left: calc(var(--at) * 100%); top: 0; border-left: 1px solid rgba(255,248,238,.45); padding-left: 6px; }
-    .form button { background: none; border: 0; padding: 0; color: rgba(255,248,238,.7); font-size: 13px; cursor: pointer; }
-    .form button:hover, .form button[aria-current="true"] { color: var(--cream); }
     .wave { display: flex; align-items: center; gap: 2px; height: 64px; cursor: pointer; touch-action: none; }
     .wave span { flex: 1; min-width: 1px; border-radius: 2px; background: rgba(255,248,238,.32); }
     .wave span.on { background: var(--cream); }
@@ -251,12 +247,6 @@
             </button>
             <span class="time"><span id="now">0:00</span> / <span id="total">2:54</span></span>
           </div>
-          <ol class="form" id="form" aria-label="Sections of the piece">
-            <li style="--at:0"><button type="button" data-t="0" data-en="Intro" data-zh="前奏">Intro</button></li>
-            <li style="--at:.1536"><button type="button" data-t="26.7" data-en="Verse" data-zh="主歌">Verse</button></li>
-            <li style="--at:.4606"><button type="button" data-t="80" data-en="Bridge" data-zh="桥段">Bridge</button></li>
-            <li style="--at:.7676"><button type="button" data-t="133.3" data-en="Outro" data-zh="尾声">Outro</button></li>
-          </ol>
           <div class="wave" id="wave" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="174" aria-valuenow="0" aria-valuetext="0:00"></div>
         </div>
       </div>
@@ -372,12 +362,6 @@
       else if (e.key === ' ' || e.key === 'Enter') toggle();
       else return;
       e.preventDefault(); render();
-    });
-    const sections = [...document.querySelectorAll('#form button')];
-    sections.forEach(b => b.addEventListener('click', () => { track.currentTime = Number(b.dataset.t); render(); }));
-    track.addEventListener('timeupdate', () => {
-      const current = sections.filter(b => Number(b.dataset.t) <= track.currentTime + 0.05).pop();
-      sections.forEach(b => b.setAttribute('aria-current', String(b === current)));
     });
     render();
   </script>
